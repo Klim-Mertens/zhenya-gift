@@ -52,9 +52,9 @@ class PartyScene extends Phaser.Scene {
     this.zh.blockers = [[0, 0, 320, 100], [122, 96, 76, 32], [276, 96, 44, 22], [0, 0, 4, 180], [316, 0, 4, 180], [0, 176, 320, 4]];
     Object.entries(this.npcs).forEach(([k, n]) => { if (k !== "eg") this.zh.blockers.push([n.spr.x - 6, n.spr.y - 5, 12, 6]); });
     this.talked = {};
-    const self = this, TASKS = this.TASKS = ["eg", "na", "pa", "lido", "le", "bl", "da", "lo"];
+    const self = this, TASKS = this.TASKS = ["eg", "na", "pa", "lido", "le", "da", "lo"];
     // точка разговора: прямо перед гостем; у Егора — перед столом
-    const spot = id => id === "lo" ? [self.lo.spr.x + 10, self.lo.spr.y] : id === "eg" ? [140, 134] : id === "pa" ? [107, 168] : id === "lido" ? [224, 172] : id === "na" ? [66, 128] : [self.npcs[id].spr.x, self.npcs[id].spr.y + 8];
+    const spot = id => id === "lo" ? [self.lo.spr.x + 10, self.lo.spr.y] : id === "eg" ? [140, 134] : id === "pa" ? [107, 168] : id === "lido" ? [224, 172] : id === "na" ? [66, 128] : id === "le" ? [222, 130] : [self.npcs[id].spr.x, self.npcs[id].spr.y + 8];
     const talk = (id, label, task, fn) => ({ get x() { return spot(id)[0]; }, get y() { return spot(id)[1]; }, r: 16, label, task,
       markDy: id === "eg" ? 56 : 36, enabled: () => this.free && !this.talked[id],
       use: async () => { this.talked[id] = true; this.zh.frozen = true; await fn(); await this.video(id); this.zh.frozen = false; this.updGoal(); } });
@@ -75,14 +75,11 @@ class PartyScene extends Phaser.Scene {
         { who: "papa", text: "...ДЕНЬ РОЖ-ДЕ-НИ-Я! Ну а что, тоже в ритм!" },
         { who: "zhs", text: "Ахаха! Пап, мам, я так рада, что вы здесь!" }])),
       talk("lido", "поговорить с коллегами из Lido", "коллеги из Lido", () => this.lido()),
-      talk("le", "поговорить с Лерой", "Лера", () => UI.say([
+      talk("le", "поговорить с Лерой и Биг Лерой", "Лера и Биг Лера", () => UI.say([
         { who: "le", text: "С днём рождения, чемпионка! Желаю, чтобы каждый забег заканчивался джелато!" },
-        { who: "zhs", text: "И чтобы самокатчики объезжали меня стороной!" },
-        { who: "le", text: "Договорились. А завтра — реванш один на один!" }])),
-      talk("bl", "поговорить с Биг Лерой", "Биг Лера", () => UI.say([
         { who: "bl", text: "С днём рождения, Женя! Сегодня без свистка, только тосты." },
-        { who: "zhs", text: "Мой любимый судья и водитель группы поддержки!" },
-        { who: "bl", text: "Давай, именинница!!! Как тогда на забеге, только громче!" }])),
+        { who: "zhs", text: "Мои Леры! Маленькая и Большая, вы лучшие!" },
+        { who: "le", text: "Мы тебе кое-что приготовили. Смотри!" }])),
       talk("da", "поговорить с Даной", "Дана", () => UI.say([
         { who: "da", text: "Именинница! После торта — танцпол. Vogue, High Heels, всё, что захочешь!" },
         { who: "zhs", text: "Только без стрелочек на скорость, умоляю!" },
@@ -104,10 +101,14 @@ class PartyScene extends Phaser.Scene {
   }
   // видео-поздравление гостя (только личная версия: window.ZG_VIDEOS[id] — путь к файлу рядом с игрой)
   async video(id) {
-    const src = window.ZG_VIDEOS && window.ZG_VIDEOS[id]; if (!src) return;
-    const track = Sound.trackName; Sound.stopMusic(); UI.hint("");
+    const list = window.ZG_VIDEOS && window.ZG_VIDEOS[id]; if (!list) return;
+    const srcs = Array.isArray(list) ? list : [list], track = Sound.trackName; Sound.stopMusic(); UI.hint("");
+    for (let i = 0; i < srcs.length; i++) await this.playClip(srcs[i], i < srcs.length - 1);
+    if (track) Sound.play(track, true);
+  }
+  async playClip(src, more) {
     const el = document.createElement("div"); el.id = "gvideo";
-    el.innerHTML = `<div class="gv"><video playsinline></video><div class="gvf">Пробел — дальше</div></div>`;
+    el.innerHTML = `<div class="gv"><video playsinline></video><div class="gvf">${more ? "Пробел — следующее видео" : "Пробел — дальше"}</div></div>`;
     const v = el.querySelector("video"); v.src = src; document.getElementById("ui").appendChild(el);
     requestAnimationFrame(() => el.classList.add("show"));
     await new Promise(res => {
@@ -119,7 +120,6 @@ class PartyScene extends Phaser.Scene {
       v.play().catch(() => { v.controls = true; });
     });
     v.pause(); el.classList.remove("show"); await World.wait(this, 350); el.remove();
-    if (track) Sound.play(track, true);
   }
   allTalked() { return this.TASKS.every(k => this.talked[k]); }
   updGoal() {

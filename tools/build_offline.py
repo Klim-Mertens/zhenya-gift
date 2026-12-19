@@ -9,8 +9,10 @@ python3 tools/build_offline.py [папка_с_личными_файлами] [к
 import base64, json, mimetypes, os, re, sys
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-private = sys.argv[1] if len(sys.argv) > 1 else None
-out = sys.argv[2] if len(sys.argv) > 2 else os.path.join(root, "Leto-Zheni.html")
+final = "--final" in sys.argv          # версия для Жени: без меню разработчика DEV
+args = [a for a in sys.argv[1:] if a != "--final"]
+private = args[0] if len(args) > 0 else None
+out = args[1] if len(args) > 1 else os.path.join(root, "Leto-Zheni.html")
 
 def read(p):
     with open(os.path.join(root, p), encoding="utf-8") as f:
@@ -26,6 +28,8 @@ def inline(m):
             return ""
         with open(path, encoding="utf-8") as f:
             code = f.read()
+    elif final and src == "src/dev.js":
+        return ""
     else:
         code = read(src)
     return "<script>\n" + code.replace("</script", "<\\/script") + "\n</script>"
