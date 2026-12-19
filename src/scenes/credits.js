@@ -11,7 +11,7 @@ class CreditsScene extends Phaser.Scene {
     const D = DanceArt.dana(); D.front.forEach((c, i) => add(`da_front_${i}`, c));
     add("goose", EgorArt.goose());
     // кто шагает внизу (по очереди слева направо)
-    this.walkers = [["zh_summer_front_", 3], ["eg_front_", 3], ["lo_front_", 3], ["na_front_", 3], ["gi_front_", 3], ["le_run_front_", 3], ["da_front_", 3], ["pa_home_idle", 1], ["ma_home_idle", 1]];
+    this.walkers = [["zh_summer_front_", 3], ["eg_front_", 3], ["lo_front_", 3], ["na_front_", 3], ["gi_front_", 3], ["le_run_front_", 3], ["bl_front_", 3], ["da_front_", 3], ["pa_home_idle", 1], ["ma_home_idle", 1]];
     World.backdrop(this, "cr_bg", (g, t) => this.draw(g, t), -1000);
     this.buildRoll();
     this.skipKey = e => { if (["Space", "Enter"].includes(e.code) && this.done) { e.preventDefault(); this.finish(); } };
@@ -33,6 +33,7 @@ class CreditsScene extends Phaser.Scene {
       ${row("na_front_0", "Лучшая подруга и переводчица", "Нарина")}
       ${row("gi_idle", "Мастер эспрессо и голубей", "Джанлука")}
       ${row("le_run_front_0", "Защитник и марафонец", "Лера")}
+      ${row("bl_front_0", "Судья, водитель и группа поддержки", "Биг Лера")}
       ${row("da_front_0", "Тренер Vogue и High Heels", "Дана")}
       ${row("pa_home_idle", "Кукла «Красный свет», болельщик «Спартака»", "Папа Алексей")}
       ${row("ma_home_idle", "Блины с икрой", "Мама Наталья")}

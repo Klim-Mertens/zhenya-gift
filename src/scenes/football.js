@@ -20,7 +20,7 @@ class MatchScene extends Phaser.Scene {
     // расстановка: синие — команда Леры (атакуют вправо), красные — соперницы
     this.blue = [[60, 70], [60, 130], [130, 60], [130, 140], [180, 100]].map(([x, y]) => ({ x, y }));
     this.red = [[200, 60], [200, 140], [150, 100], [240, 80], [240, 120]].map(([x, y]) => ({ x, y }));
-    this.le = { x: 70, y: 100 }; this.ball = { x: 150, y: 100 }; this.carrier = this.red[2]; this.phase = 0;
+    this.le = { x: 70, y: 100 }; this.ball = { x: 150, y: 100 }; this.carrier = this.red[2]; this.phase = 0; this.refX = 150;
     World.backdrop(this, "match_bg", (g, t) => {
       const s = t / 1000; g.drawImage(bg, 0, 0);
       const f = Math.floor(s * 8) % 2;
@@ -28,6 +28,9 @@ class MatchScene extends Phaser.Scene {
       this.blue.forEach(p => tinyPlayer(g, p.x, p.y, "#3a6ac8", f));
       g.drawImage(this.textures.get(`le_kit_side_${f}`).getSourceImage(), 0, 0, 16, 23, Math.round(this.le.x) - 6, Math.round(this.le.y) - 16, 12, 17);
       drawBall(g, Math.round(this.ball.x), Math.round(this.ball.y));
+      // судья Биг Лера бегает вдоль поля за мячом
+      this.refX += (this.ball.x - this.refX) * .03; const rf = Math.abs(this.ball.x - this.refX) > 4 ? 1 + Math.floor(s * 6) % 2 : 0;
+      g.drawImage(this.textures.get(`bl_ref_front_${rf}`).getSourceImage(), 0, 0, 16, 29, Math.round(this.refX) - 6, 26, 12, 22);
       // Женя на трибуне машет
       g.drawImage(this.textures.get("zh_summer_front_0").getSourceImage(), 0, 0, 16, 12, 150, 8 + (Math.floor(s * 4) % 2), 16, 12);
       // табло
@@ -39,8 +42,11 @@ class MatchScene extends Phaser.Scene {
   async run() {
     await UI.say([
       { who: "zhs", text: "Ну и стадион! А вот и Лера, в защите, бело-синяя форма!" },
-      { who: "le", text: "Женя, смотри внимательно! Сейчас будет красиво!" }
+      { who: "le", text: "Женя, смотри внимательно! Сейчас будет красиво!" },
+      { who: "zhs", text: "Подожди... А судья — это Биг Лера?! В чёрной форме и со свистком!" },
+      { who: "bl", text: "Привет, Женя! Сегодня я строгая. Ну, почти." }
     ]);
+    Sound.sfx("whistle");
     // соперница идёт в атаку, мяч у неё
     const c = this.red[2], follow = () => { this.ball.x = this.carrier.x + 5; this.ball.y = this.carrier.y; };
     this.events.on("update", follow);
@@ -62,6 +68,7 @@ class MatchScene extends Phaser.Scene {
     await this.move(this.ball, ParkArt.PITCH.x + ParkArt.PITCH.w + 6, 104, 380);
     this.score = 1; Sound.sfx("chant"); this.cameras.main.shake(400, .006);
     await UI.banner('<div class="syl"><span>ГОЛ!!!</span></div>', "chant", 1800);
+    Sound.sfx("whistle"); UI.toast("Судья Биг Лера: Гол засчитан!", 1600);
     await UI.say([
       { who: "zhs", text: "ЛЕРА-А-А! Защитник забил! Так вообще можно?!" },
       { who: "le", text: "Защитник тоже может! Главное — вовремя отобрать и не бояться бежать!" }
@@ -70,6 +77,7 @@ class MatchScene extends Phaser.Scene {
     await UI.say([
       { who: "le", text: "Уф, победили! Ну что, теперь мы с тобой. Один на один, пока поле свободно!" },
       { who: "le", text: "Я защищаюсь, ты атакуешь. Забьёшь мне три гола за две минуты — с меня джелато." },
+      { who: "bl", text: "А я судью! Всё по-честному: свисток, секундомер и никаких подкатов сзади, Лера!" },
       { who: "zhs", text: "Принято! Готовь деньги на фисташковое!" }
     ]);
     this.cameras.main.fadeOut(500, 0, 0, 0);
@@ -84,7 +92,7 @@ class DuelScene extends Phaser.Scene {
     this.cameras.main.fadeIn(500, 0, 0, 0);
     this.bg = ParkArt.pitch(false);
     this.keys = this.input.keyboard.addKeys("UP,DOWN,LEFT,RIGHT,W,A,S,D,SPACE,SHIFT");
-    this.goals = 0; this.leGoals = 0; this.time0 = 120; this.state = "intro";
+    this.goals = 0; this.leGoals = 0; this.time0 = 120; this.state = "intro"; this.refX = 160;
     this.resetPositions();
     World.backdrop(this, "duel_bg", (g, t) => this.draw(g, t), -1000);
     this.time.delayedCall(500, () => this.intro());
@@ -107,7 +115,7 @@ class DuelScene extends Phaser.Scene {
       { text: "Кто первым забьёт 3 гола, тот и победил. На всё 2 минуты. Не вышло — попробуешь ещё раз." }
     ]);
     for (const n of ["3", "2", "1"]) { UI.banner(`<div class="syl"><span>${n}</span></div>`, "chant", 600); Sound.sfx("blip", 1.6); await World.wait(this, 650); }
-    Sound.sfx("whistle"); this.state = "play";
+    this.ref(""); this.state = "play";
   }
   // уровень сложности растёт с каждым голом
   get lvl() { return this.goals; }
@@ -223,8 +231,9 @@ class DuelScene extends Phaser.Scene {
     b.owner = "zh"; b.vx = b.vy = 0; b.last = "zh"; this.le.attack = false;
   }
   // гол в ворота Жени (или автогол)
+  ref(text) { this.whistleT = this.time.now / 1000 + 1.4; Sound.sfx("whistle"); if (text) UI.toast("Судья Биг Лера: " + text, 1600); }
   async leScored(own) {
-    this.state = "goal"; this.leGoals++; Sound.sfx("whistle"); this.cameras.main.shake(200, .005);
+    this.state = "goal"; this.leGoals++; this.ref(own ? "Автогол! Бывает." : "Гол Леры!"); this.cameras.main.shake(200, .005);
     await UI.banner(`<div class="syl"><span>${own ? "АВТОГОЛ" : "ГОЛ ЛЕРЫ"}</span></div>`, "chant", 1300);
     if (this.leGoals >= 3) return this.lose(true);
     await UI.say([{ who: "le", text: own ? "Ха-ха! Женя, свои ворота слева!" : ["Защитник тоже умеет забивать!", "Два-ноль в мою пользу... ой, то есть сколько там?"][this.leGoals - 1] || "Ещё один!" }]);
@@ -232,7 +241,7 @@ class DuelScene extends Phaser.Scene {
   }
   // мимо ворот: мяч у Леры, она выбивает
   missed() {
-    const b = this.ball, l = this.le; UI.toast("Мимо ворот! Удар от ворот", 1100); Sound.sfx("wrong");
+    const b = this.ball, l = this.le; this.ref(""); UI.toast("Судья Биг Лера: Мимо ворот! Удар от ворот", 1300); Sound.sfx("wrong");
     l.x = ParkArt.PITCH.x + ParkArt.PITCH.w - 14; l.y = ParkArt.GOAL.y + ParkArt.GOAL.h / 2; l.dash = 0;
     b.owner = "le"; b.vx = b.vy = 0; l.hold = .6; l.attack = false;
   }
@@ -240,7 +249,7 @@ class DuelScene extends Phaser.Scene {
     const b = this.ball; b.owner = null; b.last = "zh"; b.vx = fx * power; b.vy = fy * power; b.lock = .3; Sound.sfx("pick"); this.cameras.main.shake(80, .003);
   }
   async scored() {
-    this.state = "goal"; this.goals++; Sound.sfx("chant"); this.cameras.main.shake(300, .006);
+    this.state = "goal"; this.goals++; Sound.sfx("chant"); this.ref(["Гол! Чистый!", "Гол! Засчитано!", "Гол! Женя победила!"][Math.min(2, this.goals - 1)]); this.cameras.main.shake(300, .006);
     const lines = [["Ого! Ладно, это была разминка.", "Теперь серьёзно!"], ["Да как так-то?!", "Всё, я злая. Держись!"], []][this.goals - 1];
     await UI.banner(`<div class="syl"><span>ГОЛ ${this.goals}!</span></div>`, "chant", 1400);
     if (this.goals >= 3) return this.win();
@@ -265,7 +274,8 @@ class DuelScene extends Phaser.Scene {
         { who: "zhs", text: "Это всё кросс по Коврову, восемь километров! Мы с братом тогда еле добежали." }]
       : [{ who: "le", text: "Три гола! Мне, защитнику! Женя, ты где так научилась?!" },
         { who: "zhs", text: "Кросс по Коврову, восемь километров! Мы с братом тогда еле добежали, зато теперь я непобедима." }]),
-      { who: "le", text: "Ха-ха! Ну всё, джелато с меня. Фисташковое, как договаривались." },
+      { who: "bl", text: "Финальный свисток! Судья подтверждает: джелато с Леры." },
+      { who: "le", text: "Ха-ха! Ну всё, джелато с меня. Фисташковое, как договаривались. И судье тоже!" },
       { who: "le", text: "Вечером, кстати, у Даны танцы. Пойдём? Ты же любишь танцевать!" },
       { who: "zhs", text: "Ещё как! Только сначала джелато." }
     ]);
@@ -278,6 +288,10 @@ class DuelScene extends Phaser.Scene {
   draw(g, t) {
     const s = t / 1000, z = this.zh, l = this.le, b = this.ball, src = k => this.textures.get(k).getSourceImage(), R = PK.R;
     g.drawImage(this.bg, 0, 0);
+    // судья Биг Лера бегает вдоль верхней бровки за мячом
+    { const d = b.x - this.refX; this.refX += Math.max(-1.4, Math.min(1.4, d * .05)); const rf = Math.abs(d) > 6 ? 1 + Math.floor(s * 6) % 2 : 0;
+      RK.shadeEll(g, this.refX, 30, 5, 2, .3); g.drawImage(src(this.whistleT > s ? "bl_ref_front_0" : `bl_ref_front_${rf}`), Math.round(this.refX) - 8, 30 - 29);
+      if (this.whistleT > s) { PK.R(g, this.refX + 6, 8, 2, 1, "#ffffff"); PK.R(g, this.refX + 9, 6, 2, 1, "#ffffff"); PK.R(g, this.refX + 6, 4, 1, 1, "#ffffff"); } }
     // Лера и Женя (по глубине)
     const drawZh = () => { const list = { side: ["zh_summer_side_0", "zh_summer_side_1"], front: ["zh_summer_front_0", "zh_summer_front_1", "zh_summer_front_2"], back: ["zh_summer_back_0", "zh_summer_back_1", "zh_summer_back_2"] }[z.dir];
       const f = z.t ? list[list.length === 3 ? [1, 0, 2, 0][Math.floor(z.t / 120) % 4] : Math.floor(z.t / 120) % 2] : list[0];

@@ -129,6 +129,10 @@ class RunScene extends Phaser.Scene {
     this.leX = 70 + this.gap * .143;
     this.warnT -= dt; if (this.gap > 1650 && this.warnT <= 0) { this.warnT = 3; UI.toast("Лера убегает! Жми A-D быстрее!", 1400); }
     this.cheerT -= dt; if (this.cheerT <= 0) { this.cheerT = 7 + Math.random() * 4; UI.toast(["Лера: Давай-давай!", "Лера: Дыши ровно!", "Лера: Ещё чуть-чуть!", "Лера: Ты сможешь!", "Лера: Не отставай!"][Math.floor(Math.random() * 5)], 1500); }
+    // на 9-й секунде мимо проезжает Биг Лера и подбадривает
+    if (!this.car && this.t > 9) this.car = { x: -70, said: false };
+    if (this.car && this.car.x < 400) { this.car.x += 95 * dt;
+      if (!this.car.said && this.car.x > 20) { this.car.said = true; Sound.sfx("horn"); setTimeout(() => Sound.sfx("horn"), 260); UI.toast("Биг Лера (из машины): Давайте, девчонки!!!", 2600); } }
     if (this.gap <= this.WIN) this.finish();
     else if (this.gap >= this.LOSE) this.fail(true);
   }
@@ -145,7 +149,14 @@ class RunScene extends Phaser.Scene {
   async finish() {
     this.state = "done"; UI.goal(""); Sound.sfx("done"); Sound.play("centrale");
     this.tweens.add({ targets: this, leX: 92, duration: 900 });
-    await World.wait(this, 1000);
+    // у финиша (у фонтана) ждёт Биг Лера, машина припаркована рядом
+    this.blX = 340; this.parked = true; this.tweens.add({ targets: this, blX: 128, duration: 1100, ease: "Sine.easeOut" });
+    await World.wait(this, 1200);
+    await UI.say([
+      { who: "bl", text: "Финиш! Ну вы даёте, девчонки! Я вас еле обогнала, и то на машине." },
+      { who: "zhs", text: "Биг Лера! Это ты сигналила на всю улицу?" },
+      { who: "bl", text: "Конечно я! Держите водичку, чемпионки." }
+    ]);
     await UI.say([
       this.skipped ? { who: "le", text: "Ладно-ладно, я сбавила темп и подождала тебя! Бегать вдвоём веселее." } : { who: "le", text: "Ого, догнала! Да ты в отличной форме!" },
       { who: "zhs", text: "Уф... Это всё мамины бутерброды. И ещё немного злости на самокатчиков." },
@@ -162,6 +173,19 @@ class RunScene extends Phaser.Scene {
     Save.store("match");
     this.cameras.main.fadeOut(700, 0, 0, 0);
     this.time.delayedCall(750, () => this.scene.start("match"));
+  }
+  // машина сбоку (вишнёвый «Фиат»), в окне — Биг Лера машет рукой
+  carSide(g, x, y, s, moving) {
+    const R = PK.R, OL = RK.OL, b = moving ? Math.round(Math.sin(s * 20)) * 0 + (Math.floor(s * 10) % 2) : 0;
+    RK.shadeEll(g, x + 22, y + 1, 22, 2, .3);
+    R(g, x, y - 12 - b, 44, 9, "#c8203a"); R(g, x + 8, y - 21 - b, 26, 10, "#c8203a"); R(g, x, y - 12 - b, 44, 2, "#e84a5a");
+    R(g, x + 10, y - 19 - b, 10, 7, "#9ad0f0"); R(g, x + 22, y - 19 - b, 10, 7, "#9ad0f0");
+    const head = this.tex("bl_front_0"); g.drawImage(head, 2, 0, 12, 11, x + 23, y - 21 - b, 10, 9);   // Биг Лера за рулём
+    if (moving && Math.floor(s * 6) % 2) R(g, x + 33, y - 26 - b, 2, 6, "#f2c8a4");                     // машет рукой
+    R(g, x + 42, y - 10 - b, 2, 3, "#fff4b0"); R(g, x, y - 10 - b, 2, 3, "#ff4040");
+    RK.box(g, x, y - 12 - b, 44, 9, OL); RK.box(g, x + 8, y - 21 - b, 26, 10, OL);
+    [x + 9, x + 34].forEach(cx => { PK.ell(g, cx, y - 3, 5, 5, OL); PK.ell(g, cx, y - 3, 4, 4, "#2a2a30"); PK.ell(g, cx, y - 3, 2, 2, "#a8a8b0"); });
+    if (moving) for (let k = 0; k < 3; k++) PK.ell(g, x - 4 - k * 6, y - 4 - k, 2 + k, 1 + k * .5, "rgba(220,220,220,.5)");
   }
   // ---------- отрисовка ----------
   // одно препятствие: x — левый край, G — линия земли, s — время в секундах (для анимации)
@@ -190,6 +214,9 @@ class RunScene extends Phaser.Scene {
     this.bg(g, this.off, t);
     // препятствия
     this.obs.forEach(o => { if (!(o.hit && (o.type === "water" || o.type === "heart"))) this.drawObs(g, o, Math.round(o.x), G, s); });
+    // машина Биг Леры (дальний план, за бегунами)
+    if (this.car && this.car.x < 400 && !this.parked) this.carSide(g, Math.round(this.car.x), G - 10, s, true);
+    if (this.parked) { this.carSide(g, Math.round(this.blX) + 34, G - 10, s, false); g.drawImage(this.tex(Math.floor(s * 3) % 9 ? "bl_front_0" : "bl_blink"), Math.round(this.blX) - 8, G - 29); }
     // Лера впереди
     const lf = Math.floor(s * 8) % 2, lk = this.state === "intro" && this.leX >= 199 && this.leX <= 201 ? "le_run_side_0" : `le_run_side_${lf}`;
     const hop = this.obs.some(o => !o.harmless && !o.pickup && o.lo < 10 && Math.abs(o.x + o.w / 2 - this.leX) < 16) ? -9 : 0;  // Лера перепрыгивает препятствия

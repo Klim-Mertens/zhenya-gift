@@ -197,3 +197,11 @@ body { display: grid; place-items: center; font-family: "Tiny5", monospace; colo
 #title.chap .menu, #title.chap .keys, #title.chap .sub { display: none; }
 #pchap .pback, #tchap .pback { margin-top: calc(3px * var(--z)); text-align: center; color: #f2c46a; }
 #pchap .pch[disabled]:hover, #tchap .pch[disabled]:hover { background: #3a2840; }
+
+/* видео-поздравления гостей на вечеринке */
+#gvideo { position: absolute; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center; background: rgba(10, 8, 16, 0); transition: background .35s; pointer-events: auto; }
+#gvideo.show { background: rgba(10, 8, 16, .85); }
+#gvideo .gv { opacity: 0; transform: scale(.85); transition: opacity .35s, transform .35s; text-align: center; }
+#gvideo.show .gv { opacity: 1; transform: none; }
+#gvideo video { max-width: calc(280px * var(--z)); max-height: calc(150px * var(--z)); border: calc(2px * var(--z)) solid #e8b860; background: #000; display: block; }
+#gvideo .gvf { color: #f2c46a; font-size: calc(6px * var(--z)); margin-top: calc(3px * var(--z)); }

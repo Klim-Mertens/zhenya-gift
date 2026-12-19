@@ -39,9 +39,9 @@ class PartyScene extends Phaser.Scene {
       eg: N("eg", "eg_front_0", "eg_blink", 140, 104, .7),
       na: N("na", "na_front_0", "na_blink", 56, 120, .2), gi: N("gi", "gi_idle", "gi_blink", 76, 122, 1.1),
       pa: N("pa", "pa_home_idle", "pa_home_blink", 98, 160, .4), ma: N("ma", "ma_home_idle", "ma_home_blink", 116, 162, 1.9),
-      le: N("le", "le_run_front_0", "le_run_blink", 230, 120, 2.1), da: N("da", "da_front_0", "da_blink", 252, 122, 1.6),
+      le: N("le", "le_run_front_0", "le_run_blink", 230, 120, 2.1), bl: N("bl", "bl_front_0", "bl_blink", 214, 121, 1.2), da: N("da", "da_front_0", "da_blink", 252, 122, 1.6),
       c1: N("c1", "pg_c1", "pg_c1_b", 206, 162, .9), c2: N("c2", "pg_c2", "pg_c2_b", 224, 164, 2.4), c3: N("c3", "pg_c3", "pg_c3_b", 242, 162, .1),
-      x1: N("x1", "pg_x1", "pg_x1_b", 104, 116, 1.3), x2: N("x2", "pg_x2", "pg_x2_b", 210, 112, 2.8), x3: N("x3", "pg_x3", "pg_x3_b", 292, 134, .5),
+      x1: N("x1", "pg_x1", "pg_x1_b", 104, 116, 1.3), x2: N("x2", "pg_x2", "pg_x2_b", 268, 150, 2.8), x3: N("x3", "pg_x3", "pg_x3_b", 292, 134, .5),
       x4: N("x4", "pg_x4", "pg_x4_b", 302, 162, 1.7), x5: N("x5", "pg_x5", "pg_x5_b", 30, 168, 3.1), x6: N("x6", "pg_x6", "pg_x6_b", 156, 166, 2.2)
     };
     this.gooseImg = this.add.image(233, 152, "goose").setOrigin(.5, 1).setDepth(165);   // гусь в руках у коллеги
@@ -52,12 +52,12 @@ class PartyScene extends Phaser.Scene {
     this.zh.blockers = [[0, 0, 320, 100], [122, 96, 76, 32], [276, 96, 44, 22], [0, 0, 4, 180], [316, 0, 4, 180], [0, 176, 320, 4]];
     Object.entries(this.npcs).forEach(([k, n]) => { if (k !== "eg") this.zh.blockers.push([n.spr.x - 6, n.spr.y - 5, 12, 6]); });
     this.talked = {};
-    const self = this, TASKS = this.TASKS = ["eg", "na", "pa", "lido", "le", "da", "lo"];
+    const self = this, TASKS = this.TASKS = ["eg", "na", "pa", "lido", "le", "bl", "da", "lo"];
     // точка разговора: прямо перед гостем; у Егора — перед столом
     const spot = id => id === "lo" ? [self.lo.spr.x + 10, self.lo.spr.y] : id === "eg" ? [140, 134] : id === "pa" ? [107, 168] : id === "lido" ? [224, 172] : id === "na" ? [66, 128] : [self.npcs[id].spr.x, self.npcs[id].spr.y + 8];
     const talk = (id, label, task, fn) => ({ get x() { return spot(id)[0]; }, get y() { return spot(id)[1]; }, r: 16, label, task,
       markDy: id === "eg" ? 56 : 36, enabled: () => this.free && !this.talked[id],
-      use: async () => { this.talked[id] = true; this.zh.frozen = true; await fn(); this.zh.frozen = false; this.updGoal(); } });
+      use: async () => { this.talked[id] = true; this.zh.frozen = true; await fn(); await this.video(id); this.zh.frozen = false; this.updGoal(); } });
     const extra = (id, lines) => ({ get x() { return self.npcs[id].spr.x; }, get y() { return self.npcs[id].spr.y + 7; }, r: 14, label: "поболтать с гостем",
       enabled: () => this.free, use: async () => { this.zh.frozen = true; await UI.say(lines); this.zh.frozen = false; } });
     this.inter = World.interactions(this, this.zh, [
@@ -79,6 +79,10 @@ class PartyScene extends Phaser.Scene {
         { who: "le", text: "С днём рождения, чемпионка! Желаю, чтобы каждый забег заканчивался джелато!" },
         { who: "zhs", text: "И чтобы самокатчики объезжали меня стороной!" },
         { who: "le", text: "Договорились. А завтра — реванш один на один!" }])),
+      talk("bl", "поговорить с Биг Лерой", "Биг Лера", () => UI.say([
+        { who: "bl", text: "С днём рождения, Женя! Сегодня без свистка, только тосты." },
+        { who: "zhs", text: "Мой любимый судья и водитель группы поддержки!" },
+        { who: "bl", text: "Давай, именинница!!! Как тогда на забеге, только громче!" }])),
       talk("da", "поговорить с Даной", "Дана", () => UI.say([
         { who: "da", text: "Именинница! После торта — танцпол. Vogue, High Heels, всё, что захочешь!" },
         { who: "zhs", text: "Только без стрелочек на скорость, умоляю!" },
@@ -97,6 +101,25 @@ class PartyScene extends Phaser.Scene {
       { x: 178, y: 134, r: 14, label: "задуть свечи на торте", enabled: () => this.free && this.allTalked(), use: () => this.candles() }
     ]);
     this.time.delayedCall(900, () => this.intro());
+  }
+  // видео-поздравление гостя (только личная версия: window.ZG_VIDEOS[id] — путь к файлу рядом с игрой)
+  async video(id) {
+    const src = window.ZG_VIDEOS && window.ZG_VIDEOS[id]; if (!src) return;
+    const track = Sound.trackName; Sound.stopMusic(); UI.hint("");
+    const el = document.createElement("div"); el.id = "gvideo";
+    el.innerHTML = `<div class="gv"><video playsinline></video><div class="gvf">Пробел — дальше</div></div>`;
+    const v = el.querySelector("video"); v.src = src; document.getElementById("ui").appendChild(el);
+    requestAnimationFrame(() => el.classList.add("show"));
+    await new Promise(res => {
+      let done = false; const fin = () => { if (done) return; done = true; window.removeEventListener("keydown", key, true); res(); };
+      const key = e => { if (["Space", "Enter", "Escape"].includes(e.code)) { e.preventDefault(); e.stopImmediatePropagation(); fin(); } };
+      setTimeout(() => window.addEventListener("keydown", key, true), 600);
+      v.addEventListener("ended", () => setTimeout(fin, 400)); v.addEventListener("error", fin);
+      el.addEventListener("pointerdown", e => { if (e.target !== v) fin(); });
+      v.play().catch(() => { v.controls = true; });
+    });
+    v.pause(); el.classList.remove("show"); await World.wait(this, 350); el.remove();
+    if (track) Sound.play(track, true);
   }
   allTalked() { return this.TASKS.every(k => this.talked[k]); }
   updGoal() {

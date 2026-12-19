@@ -12,6 +12,7 @@ class BootScene extends Phaser.Scene {
     add("na_show", P2.na.show);
     P2.gi.front.forEach((c, i) => add(`gi_front_${i}`, c)); ["idle", "blink", "eyes", "wide", "shock", "show"].forEach(n => add(`gi_${n}`, P2.gi[n]));
     const P3 = People3.build();
+    ["bl", "bl_ref"].forEach(k => { const f = P3[k]; f.front.forEach((c, i) => add(`${k}_front_${i}`, c)); f.back.forEach((c, i) => add(`${k}_back_${i}`, c)); add(`${k}_blink`, f.blink); });
     ["le_run", "le_kit"].forEach(k => { const f = P3[k]; f.front.forEach((c, i) => add(`${k}_front_${i}`, c)); f.back.forEach((c, i) => add(`${k}_back_${i}`, c)); f.side.forEach((c, i) => add(`${k}_side_${i}`, c)); add(`${k}_blink`, f.blink); });
     add("le_kit_medal", P3.le_kit.medal);
     Food.LIST.forEach(f => add(`food_${f.id}`, Food.icon(f))); ["dolma", "carbonara", "borsch"].forEach(k => add(`dish_${k}`, Food.dish(k)));
@@ -33,6 +34,7 @@ class BootScene extends Phaser.Scene {
     UI.speaker("eg", "Егор", People.portrait(EG.front[0]), "#e8504a");
     { const kp = PK.mk(16, 16); kp.getContext("2d").drawImage(EG.kid, 2, 0); UI.speaker("egk", "Егор, 6 лет", kp, "#f2c23a"); }
     UI.speaker("le", "Лера", People.portrait(P3.le_run.front[0]), "#8ab8f0");
+    UI.speaker("bl", "Биг Лера", People.portrait(P3.bl.front[0]), "#e88ab0");
     // ?scene=home|pack|station|ride — для проверки отдельных сцен
     const q = new URLSearchParams(location.search).get("scene");
     this.scene.start(q && ["home", "pack", "station", "ride", "milan", "duomo", "kitchen", "run", "match", "duel", "street", "studio", "drive", "sunset", "transit", "redlight", "memory", "party", "credits"].includes(q) ? q : "title");
