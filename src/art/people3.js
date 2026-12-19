@@ -51,11 +51,18 @@ window.People3 = (() => {
     T: "#f4f0e8", W: "#e85a8a", J: "#5a7ab0", B: "#f4f0e8" };
   // форма судьи: чёрная футболка с жёлтой эмблемой, чёрные шорты и гетры
   const REF = Object.assign({}, BPAL, { T: "#1e1e24", W: "#f2d23a", J: "#1e1e24", B: "#f4f0e8" });
+  const BSIDE_BODY = ["...AoTTTTsTo....", "...AoTTTTTTo....", "...AoSTTTTTo....", "....oSTTWTTo....", "....oSTTTTTo....", "....oSTTTTTo....", "....oSoJJJJo....", "....oJJJJJJo...."];
+  const BSIDE_LEGS = {
+    stand: ["....oJJoJJJo....", "....oJJoJJJo....", "....oJJoJJJo....", "....oJJoJJJo....", "....oJJoJJJo....", "....oJJoJJJo....", "....oBBBoBBBo...", "....ooooooooo..."],
+    a: ["...oJJoJJJo.....", "...oJJo.oJJo....", "..oJJo...oJJo...", "..oJJo...oJJo...", ".oJJo.....oJJo..", ".oJJo.....oJJo..", "oBBBo.....oBBBo.", "ooooo.....ooooo."]
+  };
+  const BSIDE_HEAD = SIDE.slice(0, 11).concat([".oAAAAAAAsSrso..", "..oAAAAAAossoo.."]);
   function bigSet(pal) {
     const F = BHEAD.concat(BBODY), Bk = BBACK.concat(BBODY_BACK);
     const f = v => sp(F.concat(BLEGS[v]), pal), b = v => sp(Bk.concat(BLEGS[v]), pal);
     const blinkF = F.map((r, i) => i === 8 ? r.replace(/E/g, "S") : i === 9 ? r.replace(/E/g, "o") : r);
-    return { front: [f("stand"), f("a"), f("b")], back: [b("stand"), b("a"), b("b")], blink: sp(blinkF.concat(BLEGS.stand), pal) };
+    const sd = v => sp(BSIDE_HEAD.concat(BSIDE_BODY, BSIDE_LEGS[v]), pal);
+    return { front: [f("stand"), f("a"), f("b")], back: [b("stand"), b("a"), b("b")], side: [sd("stand"), sd("a")], blink: sp(blinkF.concat(BLEGS.stand), pal) };
   }
   function build() {
     const out = { le_run: set(PAL), le_kit: set(KIT), bl: bigSet(BPAL), bl_ref: bigSet(REF) };

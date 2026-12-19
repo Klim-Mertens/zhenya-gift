@@ -12,7 +12,7 @@ class BootScene extends Phaser.Scene {
     add("na_show", P2.na.show);
     P2.gi.front.forEach((c, i) => add(`gi_front_${i}`, c)); ["idle", "blink", "eyes", "wide", "shock", "show"].forEach(n => add(`gi_${n}`, P2.gi[n]));
     const P3 = People3.build();
-    ["bl", "bl_ref"].forEach(k => { const f = P3[k]; f.front.forEach((c, i) => add(`${k}_front_${i}`, c)); f.back.forEach((c, i) => add(`${k}_back_${i}`, c)); add(`${k}_blink`, f.blink); });
+    ["bl", "bl_ref"].forEach(k => { const f = P3[k]; f.front.forEach((c, i) => add(`${k}_front_${i}`, c)); f.back.forEach((c, i) => add(`${k}_back_${i}`, c)); f.side.forEach((c, i) => add(`${k}_side_${i}`, c)); add(`${k}_blink`, f.blink); });
     ["le_run", "le_kit"].forEach(k => { const f = P3[k]; f.front.forEach((c, i) => add(`${k}_front_${i}`, c)); f.back.forEach((c, i) => add(`${k}_back_${i}`, c)); f.side.forEach((c, i) => add(`${k}_side_${i}`, c)); add(`${k}_blink`, f.blink); });
     add("le_kit_medal", P3.le_kit.medal);
     Food.LIST.forEach(f => add(`food_${f.id}`, Food.icon(f))); ["dolma", "carbonara", "borsch"].forEach(k => add(`dish_${k}`, Food.dish(k)));

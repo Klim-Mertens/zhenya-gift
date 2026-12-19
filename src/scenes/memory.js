@@ -142,6 +142,14 @@ class MemoryScene extends Phaser.Scene {
       { who: "zh", text: "Мдааааа... Егор точно мастер попы..." }, { who: "egk", text: "Это был спецэффект!" }]);
     this.state.laugh = false; Sound.play("memory", true);
     await UI.say([{ who: "zh", text: "Это видео я сохраню навсегда." }]);
+    // личная версия: то самое настоящее видео (window.ZG_VIDEOS.popa, только офлайн-файл)
+    const clip = window.ZG_VIDEOS && window.ZG_VIDEOS.popa;
+    if (clip) {
+      await UI.say([{ who: "", text: "А вот и оно. То самое видео." }]);
+      Sound.stopMusic(); UI.hint("");
+      await PartyScene.prototype.playClip.call(this, Array.isArray(clip) ? clip[0] : clip, false);
+      Sound.play("memory", true);
+    }
     await this.end();
   }
   // ---------- 4. глэмпинг: папино горловое пение ----------
