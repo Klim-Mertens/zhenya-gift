@@ -59,7 +59,7 @@ class TransitScene extends Phaser.Scene {
     metro:   { from: "centrale", to: "duomo", icon: "metro", via: [[214, 60], [190, 82]], text: "На метро от вокзала до Дуомо", sfx: "tram" },
     car:     { from: "duomo", to: "casa", icon: "walk", via: [[196, 110], [224, 118]], text: "Втроём к Нарине домой" },
     walk:    { from: "casa", to: "sempione", icon: "walk", via: [[210, 112], [168, 80], [134, 64]], text: "Утром — пробежка в парк Семпионе" },
-    navigli: { from: "sempione", to: "navigli", icon: "walk", via: [[110, 84], [118, 120]], text: "С Лерой вдоль каналов к Навильи" },
+    navigli: { from: "sempione", to: "navigli", icon: "walk", via: [[110, 84], [118, 120]], text: "С Лерами вдоль каналов к Навильи" },
     party:   { from: "colline", to: "lorenzo", icon: "car", via: [[70, 60], [140, 72], [220, 80], [270, 88]], text: "Вечером — домой к Лоренцо" },
     hills:   { from: "navigli", to: "colline", icon: "car", via: [[90, 120], [60, 84], [40, 56]], text: "С Лоренцо за город, к холмам" }
   };

@@ -71,7 +71,8 @@ class StudioScene extends Phaser.Scene {
       { who: "da", text: "Ciao, Женя! Лера говорит, ты обожаешь танцевать. Сегодня у нас Vogue и High Heels." },
       { who: "zhs", text: "Vogue — это где руки рамкой вокруг лица, как на обложке журнала?" },
       { who: "da", text: "Именно! Смотри на меня и повторяй. Я показываю движение, ты — за мной, точно в такт." },
-      { who: "le", text: "А я посмотрю со стороны. Мне после футбола только на скамейке сидеть." }
+      { who: "le", text: "А я посмотрю со стороны. Мне после футбола только на скамейке сидеть." },
+      { who: "bl", text: "А я буду группой поддержки. Свисток оставила дома, зато голос с собой!" }
     ]);
     const a = this.arrows;
     const pose = n => { const c = PK.mk(28, 36); c.getContext("2d").drawImage(this.daP[n], 0, 0); return c; };
@@ -128,7 +129,7 @@ class StudioScene extends Phaser.Scene {
     // реплики Даны по ходу песни
     const cue = (b, text) => { if (now >= b && !this.cues[b]) { this.cues[b] = 1; UI.toast(text, 1600); } };
     cue(3, "Дана: Пять, шесть, семь, восемь!"); cue(20, "Дана: Руки длинные! Как на подиуме!"); cue(38, "Дана: Рамка! Лицо в кадре!");
-    cue(57, "Дана: А теперь High Heels! Быстрее!"); cue(84, "Дана: Бёдра! Уверенно!"); cue(104, "Лера: Женя, огонь!!!");
+    cue(57, "Дана: А теперь High Heels! Быстрее!"); cue(84, "Дана: Бёдра! Уверенно!"); cue(104, "Лера: Женя, огонь!!!"); cue(112, "Биг Лера: Да-а-а! Женя — королева!");
     UI.goal(`${this.L.name} · ${now < 60 ? "Vogue" : "High Heels"} · точность ${Math.round(this.acc * 100)}% · комбо ${this.combo}`);
     if (now > 122 && this.notes.every(n => n.done)) this.finish();
   }
@@ -153,6 +154,7 @@ class StudioScene extends Phaser.Scene {
     await UI.say([
       this.skipped ? { who: "da", text: "Брава, Женя! Танец — это не про точность, а про настроение. А настроение у тебя огонь!" } : { who: "da", text: `Брава, Женя! ${pct}% точности, лучшая серия — ${this.best}. ${grade === "S" ? "Это уровень сцены!" : "Ты прирождённая танцовщица!"}` },
       { who: "le", text: "Женя, это было огонь! Я бы так не смогла, у меня ноги только для мяча." },
+      { who: "bl", text: "Как бывший судья ставлю десять из десяти. Без пересмотра!" },
       { who: "zhs", text: "Ноги не чувствую, но это было круто! Дана, можно я буду приходить к тебе на занятия?" },
       { who: "da", text: "Конечно! Vogue по вторникам, High Heels по четвергам. Каблуки свои приноси!" }
     ]);
@@ -168,6 +170,9 @@ class StudioScene extends Phaser.Scene {
     // Лера смотрит у зеркала
     const le = this.textures.get(Math.floor(s * .7) % 5 ? "le_run_front_0" : "le_run_blink").getSourceImage();
     g.drawImage(le, 162, 92);
+    // Биг Лера рядом (она выше)
+    const bl = this.textures.get(Math.floor(s * .6 + 2) % 5 ? "bl_front_0" : "bl_blink").getSourceImage();
+    g.drawImage(bl, 180, 89);
     // Дана и Женя (2×), подпрыгивают в такт
     const bob = playing && (now - Math.floor(now)) < .25 ? -2 : 0;
     const dimg = !playing && Math.floor(s * .8) % 6 === 0 && this.daPose === "hip" ? this.daBlink : this.daP[this.daPose];

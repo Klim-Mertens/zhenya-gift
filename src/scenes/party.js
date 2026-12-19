@@ -103,21 +103,34 @@ class PartyScene extends Phaser.Scene {
   async video(id) {
     const list = window.ZG_VIDEOS && window.ZG_VIDEOS[id]; if (!list) return;
     const srcs = Array.isArray(list) ? list : [list], track = Sound.trackName; Sound.stopMusic(); UI.hint("");
-    for (let i = 0; i < srcs.length; i++) await this.playClip(srcs[i], i < srcs.length - 1);
+    for (let i = 0; i < srcs.length; i++) await this.playClip(srcs[i], i < srcs.length - 1, i === 0 ? 2000 : 900);
     if (track) Sound.play(track, true);
   }
-  async playClip(src, more) {
+  // Показ одного видео. Музыку вызывающий код уже выключил: ждём delay мс в тишине, потом видео.
+  // После конца (или пропуска Пробелом) — выбор: «Посмотреть ещё раз» (R) или «Дальше» (Пробел).
+  async playClip(src, more, delay = 2000) {
     const el = document.createElement("div"); el.id = "gvideo";
-    el.innerHTML = `<div class="gv"><video playsinline></video><div class="gvf">${more ? "Пробел — следующее видео" : "Пробел — дальше"}</div></div>`;
-    const v = el.querySelector("video"); v.src = src; document.getElementById("ui").appendChild(el);
+    el.innerHTML = `<div class="gv"><video playsinline></video><div class="gvf"></div><div class="gvb" hidden><button type="button" data-a="again">↺ Посмотреть ещё раз (R)</button><button type="button" data-a="next">${more ? "Следующее видео" : "Дальше"} (Пробел)</button></div></div>`;
+    const v = el.querySelector("video"), foot = el.querySelector(".gvf"), bar = el.querySelector(".gvb");
+    v.src = src; v.preload = "auto"; document.getElementById("ui").appendChild(el);
     requestAnimationFrame(() => el.classList.add("show"));
     await new Promise(res => {
-      let done = false; const fin = () => { if (done) return; done = true; window.removeEventListener("keydown", key, true); res(); };
-      const key = e => { if (["Space", "Enter", "Escape"].includes(e.code)) { e.preventDefault(); e.stopImmediatePropagation(); fin(); } };
-      setTimeout(() => window.addEventListener("keydown", key, true), 600);
-      v.addEventListener("ended", () => setTimeout(fin, 400)); v.addEventListener("error", fin);
-      el.addEventListener("pointerdown", e => { if (e.target !== v) fin(); });
-      v.play().catch(() => { v.controls = true; });
+      let mode = "wait", done = false, t0 = 0;
+      const fin = () => { if (done) return; done = true; window.removeEventListener("keydown", key, true); res(); };
+      const play = () => { mode = "play"; t0 = performance.now(); bar.hidden = true; foot.textContent = "Пробел — пропустить"; v.currentTime = 0; v.play().catch(() => { v.controls = true; }); };
+      const menu = () => { if (mode === "menu") return; mode = "menu"; t0 = performance.now(); v.pause(); foot.textContent = ""; bar.hidden = false; };
+      const key = e => {
+        if (!["Space", "Enter", "Escape", "KeyR"].includes(e.code)) return;
+        e.preventDefault(); e.stopImmediatePropagation();
+        if (performance.now() - t0 < 400) return;                       // защита от случайного двойного нажатия
+        if (mode === "play" && e.code !== "KeyR") menu();
+        else if (mode === "menu") { if (e.code === "KeyR") play(); else fin(); }
+      };
+      window.addEventListener("keydown", key, true);
+      bar.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.a === "again") play(); else fin(); });
+      v.addEventListener("ended", menu); v.addEventListener("error", fin);
+      foot.textContent = "Сейчас будет видео...";
+      setTimeout(play, delay);                                           // тишина перед видео, чтобы всё было слышно
     });
     v.pause(); el.classList.remove("show"); await World.wait(this, 350); el.remove();
   }

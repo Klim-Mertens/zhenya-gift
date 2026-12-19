@@ -14,8 +14,8 @@ class RedLightScene extends Phaser.Scene {
     this.papaBack = this.makePapaBack(); this.bg = this.makeBg();
     this.START = 24; this.FINISH = 262; this.G = 150;
     this.zh = { x: this.START, t: 0, moving: false };
-    this.npcs = [{ key: "le_kit", name: "Лера", num: "067", x: this.START, y: 132, sp: 31, f: 1, t: 0, react: 0 }, { key: "na", name: "Нарина", num: "218", x: this.START, y: 166, sp: 25, f: 1, t: 0, react: 0 }];
-    this.kit = {}; ["zh_summer", "le_kit", "na"].forEach(k => [0, 1].forEach(i => { this.kit[`${k}_${i}`] = this.greenKit(`${k}_side_${i}`); }));
+    this.npcs = [{ key: "le_kit", name: "Лера", num: "067", x: this.START, y: 132, sp: 31, f: 1, t: 0, react: 0 }, { key: "na", name: "Нарина", num: "218", x: this.START, y: 166, sp: 25, f: 1, t: 0, react: 0 }, { key: "bl", name: "Биг Лера", num: "100", x: this.START, y: 118, sp: 28, f: 1, t: 0, react: 0 }];
+    this.kit = {}; ["zh_summer", "le_kit", "na", "bl"].forEach(k => [0, 1].forEach(i => { this.kit[`${k}_${i}`] = this.greenKit(`${k}_side_${i}`); }));
     this.state = "intro"; this.light = "green"; this.syl = []; this.caught = 0; this.flashT = 0; this.round = 0;
     this.keys = this.input.keyboard.addKeys("RIGHT,D,LEFT,A");
     this.events.once("shutdown", () => { document.getElementById("banner").hidden = true; });
@@ -81,7 +81,8 @@ class RedLightScene extends Phaser.Scene {
       { who: "zhs", text: "Пап... только не говори, что ты кукла. И откуда у всех зелёные костюмы? Почему я номер 456?!" },
       { who: "papa", text: "Как в сериале! А я лучше куклы: я болельщик «Спартака»! Пока кричу — беги. Как обернусь — замри!" },
       { who: "le", text: "Я в деле! Марафонцы не сдаются." },
-      { who: "na", text: "Ой, я на каблуках... Ну ладно!" }
+      { who: "na", text: "Ой, я на каблуках... Ну ладно!" },
+      { who: "bl", text: "Сегодня я не судья, а игрок номер 100. Ноги длинные, шансы есть!" }
     ]);
     await UI.rules("Красный свет, зелёный свет", [
       { keys: ["→"], icons: [this.kit.zh_summer_0], text: "Держи → (или D) — Женя бежит. Отпусти — стоит." },
@@ -140,7 +141,8 @@ class RedLightScene extends Phaser.Scene {
   catchNpc(n) {
     if (n.done) return;
     n.oops = true; n.x = Math.max(this.START, n.x - 30); Sound.sfx("wrong"); n.miss = (n.miss || 0) + 1;
-    const L = n.name === "Лера" ? ["Папа: Игрок 067, Лера! Я всё видел! Назад!", "Папа: Лера, это не марафон! Замри!", "Папа: Опять Лера! Защитник, стоять!"]
+    const L = n.name === "Биг Лера" ? ["Папа: Игрок 100, Биг Лера! Длинные ноги не спасут! Назад!", "Папа: Судья, а нарушаешь! Назад!", "Папа: Биг Лера, замри! Я всё вижу!"]
+      : n.name === "Лера" ? ["Папа: Игрок 067, Лера! Я всё видел! Назад!", "Папа: Лера, это не марафон! Замри!", "Папа: Опять Лера! Защитник, стоять!"]
       : ["Папа: Игрок 218, Нарина! Каблуки не оправдание!", "Папа: Нарина, назад! Я всё вижу!", "Папа: Нарина, Джан тебе не поможет!"];
     UI.toast(L[(n.miss - 1) % 3], 1500);
   }
@@ -163,7 +165,8 @@ class RedLightScene extends Phaser.Scene {
       { who: "papa", text: this.skipped ? "Ладно-ладно, засчитываю! Для любимой дочки правила не писаны." : "Добежала! Ни разу не дрогнула под взглядом болельщика «Спартака»!" },
       { who: "zhs", text: "Пап, это была самая громкая «Игра в кальмара» в истории." },
       { who: "papa", text: "Зато весело! МО-СКОВ-СКИЙ..." },
-      { who: "le", text: "...СПАР-ТАК! Ой. Я что, теперь тоже болею за «Спартак»?" }
+      { who: "le", text: "...СПАР-ТАК! Ой. Я что, теперь тоже болею за «Спартак»?" },
+      { who: "bl", text: "Как судья подтверждаю: победа чистая. СПАР-ТАК!" }
     ]);
     await UI.card("Красный свет, зелёный свет", "Игрок №456 — победитель ★", 2800);
     this.cameras.main.fadeOut(900, 0, 0, 0);

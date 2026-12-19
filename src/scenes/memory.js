@@ -147,7 +147,7 @@ class MemoryScene extends Phaser.Scene {
     if (clip) {
       await UI.say([{ who: "", text: "А вот и оно. То самое видео." }]);
       Sound.stopMusic(); UI.hint("");
-      await PartyScene.prototype.playClip.call(this, Array.isArray(clip) ? clip[0] : clip, false);
+      await PartyScene.prototype.playClip.call(this, Array.isArray(clip) ? clip[0] : clip, false, 2000);
       Sound.play("memory", true);
     }
     await this.end();
