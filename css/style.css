@@ -203,7 +203,7 @@ body { display: grid; place-items: center; font-family: "Tiny5", monospace; colo
 #gvideo.show { background: rgba(10, 8, 16, .85); }
 #gvideo .gv { opacity: 0; transform: scale(.85); transition: opacity .35s, transform .35s; text-align: center; }
 #gvideo.show .gv { opacity: 1; transform: none; }
-#gvideo video { max-width: calc(280px * var(--z)); max-height: calc(150px * var(--z)); border: calc(2px * var(--z)) solid #e8b860; background: #000; display: block; }
+#gvideo video { height: calc(150px * var(--z)); width: auto; max-width: calc(300px * var(--z)); object-fit: contain; border: calc(2px * var(--z)) solid #e8b860; background: #000; display: block; }
 #gvideo .gvb { display: flex; gap: calc(4px * var(--z)); justify-content: center; margin-top: calc(3px * var(--z)); }
 #gvideo .gvb[hidden] { display: none; }
 #gvideo .gvb button { font: inherit; font-size: calc(6px * var(--z)); color: #f2c46a; background: #2a1e30; border: calc(1px * var(--z)) solid #e8b860; padding: calc(2px * var(--z)) calc(5px * var(--z)); cursor: pointer; }
